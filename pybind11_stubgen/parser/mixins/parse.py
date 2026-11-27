@@ -918,12 +918,15 @@ class ExtractSignaturesFromPybind11Docstrings(IParser):
         return result
 
     def _find_str_end(self, s, start) -> int | None:
-        for i in range(start + 1, len(s)):
+        i = start + 1
+        while i < len(s):
             c = s[i]
             if c == "\\":  # skip escaped chars
-                continue
-            if c == s[start]:
+                i += 2
+            elif c == s[start]:
                 return i
+            else:
+                i += 1
         return None
 
     def _strip_empty_lines(self, doc_lines: list[str]) -> Docstring | None:
