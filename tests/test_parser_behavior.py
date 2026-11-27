@@ -194,3 +194,27 @@ class Container:
 
     with pytest.raises(TypeError, match="repr exploded"):
         parse_module(module)
+
+
+def test_conditional_annotations_metadata_is_not_a_public_field(
+    parse_module, make_module
+):
+    module = make_module(
+        "_stubgen_conditional_annotations",
+        """
+class Example:
+    value: int = 1
+
+    def read(self) -> int: pass
+""",
+    )
+    # Supply synthetic metadata on a real class, without requiring a new Python.
+    module.Example.__conditional_annotations__ = ("value",)
+
+    result = parse_module(module)
+
+    (cls,) = result.classes
+    assert [
+        (field.attribute.name, str(field.attribute.annotation)) for field in cls.fields
+    ] == [("value", "typing.ClassVar[int]")]
+    assert [method.function.name for method in cls.methods] == ["read"]
