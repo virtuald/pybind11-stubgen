@@ -19,6 +19,7 @@ class Expression:
 def args_mix(
     a: int,
     b: float = 0.5,
+    /,
     c: str = "",
     *args: int,
     x: int = 1,

@@ -69,7 +69,7 @@ class NativeColor(enum.IntEnum):
     Red: typing.ClassVar[NativeColor]  # value = <NativeColor.Red: 1>
     @classmethod
     def __new__(cls, value): ...
-    def __format__(self, format_spec):
+    def __format__(self, format_spec, /):
         """
         Convert to a string according to format_spec.
         """
