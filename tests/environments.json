@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "dependency_groups": [
+    "test",
+    "integration"
+  ],
+  "environments": {
+    "py310-pb30": {
+      "python": "3.10",
+      "pybind11": "3.0.4",
+      "pybind11_ref": "d03662f0984f652b60e7ddce53d3868002275197",
+      "snapshot_profiles": {
+        "annotated": "py310-pb30-annotated"
+      }
+    },
+    "py311-pb30": {
+      "python": "3.11",
+      "pybind11": "3.0.4",
+      "pybind11_ref": "d03662f0984f652b60e7ddce53d3868002275197",
+      "snapshot_profiles": {
+        "annotated": "py311-pb30-annotated"
+      }
+    },
+    "py312-pb30": {
+      "python": "3.12",
+      "pybind11": "3.0.4",
+      "pybind11_ref": "d03662f0984f652b60e7ddce53d3868002275197",
+      "snapshot_profiles": {
+        "annotated": "py312-pb30-annotated"
+      }
+    },
+    "py313-pb30": {
+      "python": "3.13",
+      "pybind11": "3.0.4",
+      "pybind11_ref": "d03662f0984f652b60e7ddce53d3868002275197",
+      "snapshot_profiles": {
+        "annotated": "py313-pb30-annotated",
+        "typevar": "py313-pb30-typevar"
+      }
+    },
+    "py310-pb213": {
+      "python": "3.10",
+      "pybind11": "2.13.6",
+      "pybind11_ref": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4",
+      "snapshot_profiles": {
+        "annotated": "py310-pb213-annotated"
+      }
+    },
+    "py311-pb213": {
+      "python": "3.11",
+      "pybind11": "2.13.6",
+      "pybind11_ref": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4",
+      "snapshot_profiles": {
+        "annotated": "py311-pb213-annotated"
+      }
+    },
+    "py312-pb213": {
+      "python": "3.12",
+      "pybind11": "2.13.6",
+      "pybind11_ref": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4",
+      "snapshot_profiles": {
+        "annotated": "py312-pb213-annotated"
+      }
+    },
+    "py313-pb213": {
+      "python": "3.13",
+      "pybind11": "2.13.6",
+      "pybind11_ref": "a2e59f0e7065404b44dfe92a28aca47ba1378dc4",
+      "snapshot_profiles": {
+        "annotated": "py313-pb213-annotated",
+        "typevar": "py313-pb213-typevar"
+      }
+    },
+    "py313-pb29": {
+      "python": "3.13",
+      "pybind11": "2.9.2",
+      "pybind11_ref": "914c06fb252b6cc3727d0eedab6736e88a3fcb01",
+      "snapshot_profiles": {
+        "annotated": "py313-pb29-annotated"
+      }
+    },
+    "py313-pb211": {
+      "python": "3.13",
+      "pybind11": "2.11.2",
+      "pybind11_ref": "95d943ae0ebdf609bbd650d119fda539509929b6",
+      "snapshot_profiles": {
+        "annotated": "py313-pb211-annotated"
+      }
+    },
+    "py313-pb212": {
+      "python": "3.13",
+      "pybind11": "2.12.1",
+      "pybind11_ref": "2e0815278cb899b20870a67ca8205996ef47e70f",
+      "snapshot_profiles": {
+        "annotated": "py313-pb212-annotated"
+      }
+    }
+  }
+}

@@ -1,6 +1,9 @@
 ci:
   autoupdate_schedule: quarterly
 
+# Expected output changes only through the explicit, reviewable snapshot update.
+exclude: ^tests/expected/
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: "v6.0.0"

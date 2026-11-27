@@ -1,0 +1,12 @@
+# The integration snapshot contract is independent of the output directory and
+# of developer lint settings. Keep the Ruff version pinned in the test group.
+line-length = 88
+indent-width = 4
+
+[format]
+quote-style = "double"
+indent-style = "space"
+
+[lint.isort]
+known-first-party = ["pybind11_stubgen"]
+known-third-party = ["demo", "numpy", "scipy"]

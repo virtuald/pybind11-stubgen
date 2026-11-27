@@ -4,29 +4,38 @@ on:
   workflow_dispatch:
   pull_request:
   push:
-    branches:
-      - main
-    tags:
-      - "v*"
+    branches: [main]
+    tags: ["v*"]
 
 jobs:
+  configurations:
+    name: Test configurations
+    runs-on: ubuntu-latest
+    outputs:
+      native: ${{ steps.matrix.outputs.native }}
+      python: ${{ steps.matrix.outputs.python }}
+    steps:
+      - uses: actions/checkout@v5
+      - id: matrix
+        run: |
+          echo "native=$(python tests/run.py --matrix)" >> "$GITHUB_OUTPUT"
+          echo "python=$(python tests/run.py --python-versions)" >> "$GITHUB_OUTPUT"
+
   check:
     name: Check
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-      - name: Setup Python 3.13
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
       - uses: astral-sh/setup-uv@v7
       - name: Install requirements
         run: |
           uv lock --check
-          uv sync
+          uv sync --frozen
       - name: Run pre-commit
-        run: uv run pre-commit run --all-files
+        run: uv run --frozen pre-commit run --all-files
 
   build:
     name: Build wheel
@@ -37,243 +46,122 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-
       - uses: astral-sh/setup-uv@v7
-
-      - name: Build sdist + wheel
+      - name: Build sdist and wheel
         run: |
           uv lock --check
           uv build
-
-      - name: Upload build artifacts
-        uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v6
         with:
           name: dist
           path: dist
 
-  tests:
-    name: "Test 🐍 ${{ matrix.config.python }} • pybind-${{ matrix.config.pybind11-branch }} • ${{ matrix.config.numpy-format }}"
+  unit:
+    name: Fast tests / Python ${{ matrix.python }}
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, configurations]
     strategy:
       fail-fast: false
       matrix:
-        config:
-          [
-            {
-              pybind11-branch: "v3.0",
-              python: "3.13",
-              numpy-format: "numpy-array-use-type-var",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v3.0",
-              python: "3.13",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v3.0",
-              python: "3.12",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v3.0",
-              python: "3.11",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v3.0",
-              python: "3.10",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.13",
-              python: "3.13",
-              numpy-format: "numpy-array-use-type-var",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.13",
-              python: "3.13",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.13",
-              python: "3.12",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.13",
-              python: "3.11",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.13",
-              python: "3.10",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "4.2.x",
-            },
-            {
-              pybind11-branch: "v2.12",
-              python: "3.13",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "3.28.3",
-            },
-            {
-              pybind11-branch: "v2.11",
-              python: "3.13",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "3.28.3",
-            },
-            {
-              pybind11-branch: "v2.9",
-              python: "3.13",
-              numpy-format: "numpy-array-wrap-with-annotated",
-              cmake-version: "3.28.3",
-            },
-          ]
+        python: ${{ fromJSON(needs.configurations.outputs.python) }}
     steps:
       - uses: actions/checkout@v5
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/download-artifact@v6
         with:
           name: dist
           path: dist
-
-      - name: Setup Python ${{ matrix.config.python }}
-        uses: actions/setup-python@v5
+      - name: Test installed wheel without building C++
+        run: |
+          python tests/run.py --python "$(python -c 'import sys; print(sys.executable)')" \
+            --wheel dist/*.whl -- --junitxml="$PWD/test-results/unit.xml"
+      - uses: actions/upload-artifact@v6
+        if: always()
         with:
-          python-version: ${{ matrix.config.python }}
+          name: unit-python-${{ matrix.python }}
+          path: test-results/
+          if-no-files-found: ignore
 
+  tests:
+    name: Native / ${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    needs: [build, configurations]
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.configurations.outputs.native) }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
       - uses: astral-sh/setup-uv@v7
-
-      - name: Update CMake
-        uses: jwlawson/actions-setup-cmake@v2
+      - uses: actions/download-artifact@v6
         with:
-          cmake-version: ${{ matrix.config.cmake-version }}
-
-      - name: Create UV venv
+          name: dist
+          path: dist
+      - name: Build fixture once and test installed wheel
         run: |
-          uv venv .venv
-
-      - name: Setup annotations on Linux
-        if: runner.os == 'Linux'
-        run: uv pip install pytest-github-actions-annotate-failures
-
-      - name: Install requirements
-        run: uv sync --group dev --no-install-project
-
-      - name: Install
-        shell: bash
-        working-directory: dist
-        run: uv pip install --disable-pip-version-check *.whl
-
-      - name: Install demo module
-        shell: bash
-        run: |
-          source .venv/bin/activate
-          ./tests/install-demo-module.sh --pybind11-branch "${{ matrix.config.pybind11-branch }}"
-
-      - name: Check stubs generation
-        shell: bash
-        run: |
-          source .venv/bin/activate
-          ./tests/check-demo-stubs-generation.sh --stubs-sub-dir "stubs/python-${{ matrix.config.python }}/pybind11-${{ matrix.config.pybind11-branch }}/${{ matrix.config.numpy-format }}" --${{ matrix.config.numpy-format }}
-
-      - name: Archive patch
+          python tests/run.py --environment "${{ matrix.environment }}" \
+            --python "$(python -c 'import sys; print(sys.executable)')" \
+            --wheel dist/*.whl -- \
+            -m integration \
+            --junitxml="$PWD/test-results/native.xml" \
+            --snapshot-artifacts "$PWD/test-results/snapshots"
+      - name: Upload test results and fixture provenance
         uses: actions/upload-artifact@v6
-        if: failure()
+        if: always()
         with:
-          name: "python-${{ matrix.config.python }}-pybind-${{ matrix.config.pybind11-branch }}-${{ matrix.config.numpy-format }}.patch"
-          path: "./tests/stubs/python-${{ matrix.config.python }}/pybind11-${{ matrix.config.pybind11-branch }}/${{ matrix.config.numpy-format }}.patch"
+          name: native-${{ matrix.environment }}
+          path: |
+            test-results/
+            .test-envs/${{ matrix.environment }}/fixture-build.json
           retention-days: 30
           if-no-files-found: ignore
 
-      - name: Check error generation
-        shell: bash
-        run: |
-          source .venv/bin/activate
-          ./tests/check-demo-errors-generation.sh "pybind11-${{ matrix.config.pybind11-branch }}"
-
-  test-cli-options:
-    name: "Runs on 🐍 ${{ matrix.python }} • ${{ matrix.test-package }}"
+  downstream-smoke:
+    name: Gemmi smoke / Python ${{ matrix.python }}
     runs-on: ubuntu-latest
-    needs: [build]
+    needs: [build, configurations]
     strategy:
       fail-fast: false
       matrix:
-        test-package: ["gemmi"]
-        python:
-          - "3.13"
-          - "3.12"
-          - "3.11"
-          - "3.10"
+        python: ${{ fromJSON(needs.configurations.outputs.python) }}
     steps:
       - uses: actions/checkout@v5
-
-      - name: Setup Python ${{ matrix.python }}
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-
       - uses: astral-sh/setup-uv@v7
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v6
         with:
           name: dist
           path: dist
-
-      - name: Create UV venv
+      - name: Install downstream package and built wheel
         run: |
           uv venv .venv
-
-      - name: Setup annotations on Linux
-        if: runner.os == 'Linux'
-        run: uv pip install pytest-github-actions-annotate-failures
-
-      - name: Install
-        shell: bash
-        working-directory: dist
-        run: uv pip install --disable-pip-version-check *.whl
-
-      - name: "Install ${{ matrix.test-package }}"
-        shell: bash
-        run: uv pip install "${{ matrix.test-package }}"
-
-      - name: Generate stubs
-        shell: bash
+          uv pip install dist/*.whl gemmi==0.7.5
+      - name: Exercise CLI on downstream extension
         run: |
           source .venv/bin/activate
-          pybind11-stubgen "${{ matrix.test-package }}" -o flavour-1 --numpy-array-wrap-with-annotated
-          pybind11-stubgen "${{ matrix.test-package }}" -o flavour-2 --numpy-array-remove-parameters
-          pybind11-stubgen "${{ matrix.test-package }}" -o flavour-3 --print-invalid-expressions-as-is
-          pybind11-stubgen "${{ matrix.test-package }}" -o flavour-4 --numpy-array-use-type-var
-          pybind11-stubgen "${{ matrix.test-package }}" --dry-run
+          pybind11-stubgen gemmi -o flavour-1 --numpy-array-wrap-with-annotated
+          pybind11-stubgen gemmi -o flavour-2 --numpy-array-remove-parameters
+          pybind11-stubgen gemmi -o flavour-3 --print-invalid-expressions-as-is
+          pybind11-stubgen gemmi -o flavour-4 --numpy-array-use-type-var
+          pybind11-stubgen gemmi --dry-run
 
   publish:
     name: Publish distribution
-    needs: [check, build, tests, test-cli-options]
+    needs: [check, build, unit, tests, downstream-smoke]
     if: github.event_name == 'push' && startsWith(github.event.ref, 'refs/tags')
     runs-on: ubuntu-latest
     permissions:
-      # IMPORTANT: this permission is mandatory for Trusted Publishing
       id-token: write
-
     steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v6
+      - uses: actions/download-artifact@v6
         with:
           name: dist
           path: dist
-
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
+      - uses: pypa/gh-action-pypi-publish@release/v1

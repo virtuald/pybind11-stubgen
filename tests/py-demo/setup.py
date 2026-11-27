@@ -1,5 +1,6 @@
 import os
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -47,13 +48,14 @@ class CMakeBuild(build_ext):
         cmake_args = [
             f"-DCMAKE_LIBRARY_OUTPUT_DIRECTORY={extdir}{os.sep}",
             f"-DPYTHON_EXECUTABLE={sys.executable}",
+            f"-DPython_EXECUTABLE={sys.executable}",
             f"-DCMAKE_BUILD_TYPE={cfg}",  # not used on MSVC, but no harm
         ]
         build_args = []
         # Adding CMake arguments set as environment variable
         # (needed e.g. to build for ARM OSx on conda-forge)
         if "CMAKE_ARGS" in os.environ:
-            cmake_args += [item for item in os.environ["CMAKE_ARGS"].split(" ") if item]
+            cmake_args += shlex.split(os.environ["CMAKE_ARGS"])
 
         if "CMAKE_PREFIX_PATH" in os.environ:
             cmake_args += [f"-DCMAKE_PREFIX_PATH={os.environ['CMAKE_PREFIX_PATH']}"]
@@ -136,6 +138,9 @@ setup(
     ext_modules=[CMakeExtension("demo._bindings", "bindings")],
     packages=find_packages(),
     cmdclass=dict(build_ext=CMakeBuild),
+    options={
+        "build": {"build_base": os.environ.get("STUBGEN_TEST_BUILD_ROOT", "build")}
+    },
     url="https://github.com/sizmailov/pybind11-project-example",
     zip_safe=False,
     install_requires=["numpy"],
