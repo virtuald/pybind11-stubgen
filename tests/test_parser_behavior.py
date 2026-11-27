@@ -175,3 +175,22 @@ def test_unterminated_annotation_reports_an_error_in_its_function_context(
         "def broken(value: ...):",
         "    ...",
     ]
+
+
+def test_introspection_failure_handler_does_not_swallow_member_parsing_errors(
+    parse_module, make_module
+):
+    module = make_module(
+        "_stubgen_member_error",
+        """
+class _BadRepr:
+    def __repr__(self):
+        raise TypeError("repr exploded")
+
+class Container:
+    value = _BadRepr()
+""",
+    )
+
+    with pytest.raises(TypeError, match="repr exploded"):
+        parse_module(module)

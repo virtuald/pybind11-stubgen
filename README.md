@@ -43,19 +43,28 @@ pybind11-stubgen [-h]
 Contributing
 ------------
 
-During development, you may need to update the reference stubs in tests/stubs. This can be done locally using a convenience tox configuration. Ensure that all Python interpreters required by the test suite are available in your environment. For example, you can install them via uv:
-```shell
-uv python install 3.10 3.11 3.12 3.13
+Run the fast behavior and typing tests with [uv](https://docs.astral.sh/uv/):
+
+```bash
+python tests/run.py
 ```
+
+The fast suite does not build C++. To test a real pybind11 extension, select a
+compatibility environment; the runner installs its locked dependencies and builds
+the demo once:
+
+```bash
+python tests/run.py --environment py312-pb30
+```
+
+Tests compare temporary output with the expectations in your working tree. They
+do not overwrite expectations or stage changes. See the [testing guide](tests/README.md)
+for focused runs, compatibility profiles, explicit expectation updates, and
+instructions for adding regression tests.
+
 To enable the repository hooks locally:
-```shell
+
+```bash
 uv sync
 uv run pre-commit install
-```
-To regenerate the reference stubs run:
-```shell
-uv venv
-source .venv/bin/activate
-uv tool install tox --with tox-uv
-uv run tox
 ```
