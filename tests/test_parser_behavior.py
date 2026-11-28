@@ -177,6 +177,46 @@ def test_unterminated_annotation_reports_an_error_in_its_function_context(
     ]
 
 
+def test_introspection_failure_reports_error_and_keeps_other_classes(
+    parse_module, make_module, caplog
+):
+    module = make_module(
+        "_stubgen_inspection",
+        """
+class _Descriptor:
+    def __get__(self, instance, owner):
+        raise TypeError("descriptor exploded")
+
+class Broken:
+    value = _Descriptor()
+
+class Healthy:
+    answer = 42
+""",
+    )
+
+    with caplog.at_level(logging.ERROR, logger="pybind11_stubgen"):
+        result = parse_module(module)
+
+    classes = {cls.name: cls for cls in result.classes}
+    assert "Broken" in classes
+    answer = next(
+        field.attribute
+        for field in classes["Healthy"].fields
+        if field.attribute.name == "answer"
+    )
+    assert answer.value.repr == "42"
+    assert caplog.record_tuples == [
+        (
+            "pybind11_stubgen",
+            logging.ERROR,
+            "In _stubgen_inspection.Broken : Can't get members of type "
+            "<class '_stubgen_inspection.Broken'> at _stubgen_inspection.Broken: "
+            "descriptor exploded",
+        )
+    ]
+
+
 def test_introspection_failure_handler_does_not_swallow_member_parsing_errors(
     parse_module, make_module
 ):
