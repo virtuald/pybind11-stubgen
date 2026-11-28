@@ -274,8 +274,23 @@ class BaseParser(IParser):
                 annotations,
             ) = inspect.getfullargspec(func)
 
+            # getfullargspec merges positional-only and positional-or-keyword
+            # parameters. Keep its handling of bound methods and wrappers, but
+            # recover the distinction from Signature.
+            signature = inspect.signature(
+                func.__func__ if inspect.ismethod(func) else func,
+                follow_wrapped=False,
+            )
+            positional_only = {
+                name
+                for name, param in signature.parameters.items()
+                if param.kind is inspect.Parameter.POSITIONAL_ONLY
+            }
             func_args: dict[str, Argument] = {
-                arg_name: Argument(name=Identifier(arg_name)) for arg_name in args
+                arg_name: Argument(
+                    name=Identifier(arg_name), pos_only=arg_name in positional_only
+                )
+                for arg_name in args
             }
             func_args["return"] = Argument(
                 name=Identifier(),
@@ -903,12 +918,15 @@ class ExtractSignaturesFromPybind11Docstrings(IParser):
         return result
 
     def _find_str_end(self, s, start) -> int | None:
-        for i in range(start + 1, len(s)):
+        i = start + 1
+        while i < len(s):
             c = s[i]
             if c == "\\":  # skip escaped chars
-                continue
-            if c == s[start]:
+                i += 2
+            elif c == s[start]:
                 return i
+            else:
+                i += 1
         return None
 
     def _strip_empty_lines(self, doc_lines: list[str]) -> Docstring | None:

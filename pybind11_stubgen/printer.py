@@ -250,23 +250,20 @@ class Printer:
         return self.print_attribute(field.attribute)  # FIXME: modifier
 
     def print_function(self, func: Function) -> list[str]:
-        pos_only = False
         kw_only = False
 
         args = []
-        for arg in func.args:
+        for index, arg in enumerate(func.args):
             if arg.variadic:
-                pos_only = True
                 kw_only = True
-            if not pos_only and not arg.pos_only:
-                pos_only = True
-                args.append("/")
             if not kw_only and arg.kw_only:
                 kw_only = True
                 args.append("*")
             args.append(self.print_argument(arg))
-        if len(args) > 0 and args[0] == "/":
-            args = args[1:]
+            if arg.pos_only and (
+                index + 1 == len(func.args) or not func.args[index + 1].pos_only
+            ):
+                args.append("/")
         signature = [f"def {func.name}"]
 
         if func.type_vars:

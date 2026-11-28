@@ -214,5 +214,7 @@ cython_debug/
 .zed/
 
 tmp
+.test-envs/
+test-results/
 *.patch
 *.zip

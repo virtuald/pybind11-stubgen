@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "common": {
+    "demo/__init__.pyi": "stubs/demo/__init__.pyi",
+    "demo/_bindings/__init__.pyi": "stubs/demo/_bindings/__init__.pyi",
+    "demo/_bindings/aliases/foreign_arg.pyi": "stubs/demo/_bindings/aliases/foreign_arg.pyi",
+    "demo/_bindings/aliases/foreign_attr.pyi": "stubs/demo/_bindings/aliases/foreign_attr.pyi",
+    "demo/_bindings/aliases/foreign_class_member.pyi": "stubs/demo/_bindings/aliases/foreign_class_member.pyi",
+    "demo/_bindings/aliases/foreign_method_arg.pyi": "stubs/demo/_bindings/aliases/foreign_method_arg.pyi",
+    "demo/_bindings/aliases/foreign_method_return.pyi": "stubs/demo/_bindings/aliases/foreign_method_return.pyi",
+    "demo/_bindings/aliases/foreign_return.pyi": "stubs/demo/_bindings/aliases/foreign_return.pyi",
+    "demo/_bindings/aliases/missing_self_arg.pyi": "stubs/demo/_bindings/aliases/missing_self_arg.pyi",
+    "demo/_bindings/hidden_builtins.pyi": "stubs/demo/_bindings/hidden_builtins.pyi",
+    "demo/_bindings/values.pyi": "stubs/demo/_bindings/values.pyi",
+    "demo/core.pyi": "stubs/demo/core.pyi",
+    "demo/pure_python/__init__.pyi": "stubs/demo/pure_python/__init__.pyi",
+    "demo/pure_python/classes.pyi": "stubs/demo/pure_python/classes.pyi",
+    "demo/pure_python/functions.pyi": "stubs/demo/pure_python/functions.pyi",
+    "demo/pure_python/functions_3_8_plus.pyi": "stubs/demo/pure_python/functions_3_8_plus.pyi",
+    "demo/pure_python/functions_3_9_plus.pyi": "stubs/demo/pure_python/functions_3_9_plus.pyi",
+    "demo/pure_python/values.pyi": "stubs/demo/pure_python/values.pyi"
+  },
+  "profiles": {
+    "py310-pb213-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-legacy-generics.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-no-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py310-pb30-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind3.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind3.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind3-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind3-python310.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind3.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind3-legacy-generics.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind3.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind3.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind3.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind3-no-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind3.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind3.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind3-extensions-buffer.pyi"
+      },
+      "diagnostics": "diagnostics/pybind3.txt"
+    },
+    "py311-pb213-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-legacy-generics.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-no-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py311-pb30-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind3.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind3.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind3-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind3-python311.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind3.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind3-legacy-generics.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind3.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind3.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind3.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind3-no-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind3.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind3.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind3-extensions-buffer.pyi"
+      },
+      "diagnostics": "diagnostics/pybind3.txt"
+    },
+    "py312-pb213-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py312-pb30-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind3.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind3.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind3-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind3-python312plus.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind3.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind3-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind3.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind3.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind3.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind3-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind3.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind3.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind3-stdlib-buffer.pyi"
+      },
+      "diagnostics": "diagnostics/pybind3.txt"
+    },
+    "py313-pb211-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind211-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind211.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py313-pb212-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py313-pb213-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py313-pb213-typevar": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-typevar.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind2-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-typevar.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind2.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind212plus.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py313-pb29-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind2.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind2.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind2-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind2.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind2.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind29-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind2.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind2.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind2-annotated.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind2-no-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind29.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind29.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind2.pyi"
+      },
+      "diagnostics": "diagnostics/pybind2.txt"
+    },
+    "py313-pb30-annotated": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind3.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind3.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind3-annotated.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind3-python312plus.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind3.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind3-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind3.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind3.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind3.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind3-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind3.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind3.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind3-stdlib-buffer.pyi"
+      },
+      "diagnostics": "diagnostics/pybind3.txt"
+    },
+    "py313-pb30-typevar": {
+      "files": {
+        "demo/_bindings/aliases/__init__.pyi": "stubs/demo/_bindings/aliases/__init__.pybind3.pyi",
+        "demo/_bindings/classes.pyi": "stubs/demo/_bindings/classes.pybind3.pyi",
+        "demo/_bindings/eigen.pyi": "stubs/demo/_bindings/eigen.pybind3-typevar.pyi",
+        "demo/_bindings/enum.pyi": "stubs/demo/_bindings/enum.pybind3-python312plus.pyi",
+        "demo/_bindings/flawed_bindings.pyi": "stubs/demo/_bindings/flawed_bindings.pybind3.pyi",
+        "demo/_bindings/functions.pyi": "stubs/demo/_bindings/functions.pybind3-pep695.pyi",
+        "demo/_bindings/issues.pyi": "stubs/demo/_bindings/issues.pybind3.pyi",
+        "demo/_bindings/methods.pyi": "stubs/demo/_bindings/methods.pybind3.pyi",
+        "demo/_bindings/numpy.pyi": "stubs/demo/_bindings/numpy.pybind3.pyi",
+        "demo/_bindings/properties.pyi": "stubs/demo/_bindings/properties.pybind3-static-docs.pyi",
+        "demo/_bindings/stl.pyi": "stubs/demo/_bindings/stl.pybind3.pyi",
+        "demo/_bindings/stl_bind.pyi": "stubs/demo/_bindings/stl_bind.pybind3.pyi",
+        "demo/_bindings/typing.pyi": "stubs/demo/_bindings/typing.pybind3-stdlib-buffer.pyi"
+      },
+      "diagnostics": "diagnostics/pybind3.txt"
+    }
+  }
+}

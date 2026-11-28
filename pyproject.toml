@@ -25,18 +25,28 @@ Issues = "https://github.com/pybind/pybind11-stubgen/issues"
 
 [dependency-groups]
 dev = [
+    {include-group = "test"},
+    "pre-commit>=4,<5",
+]
+test = [
+    "pytest==8.4.2",
+    "mypy==1.19.1",
+    "ruff==0.15.20",
+    "typing_extensions==4.15.0",
+    "setuptools==80.9.0",
+    "wheel==0.45.1",
+]
+integration = [
     "cmeel==0.59.0",
     "cmeel-eigen==3.4.0.2",
-    "numpy~=1.20",
-    "pip",
-    "pre-commit>=4,<5",
-    "scipy~=1.0",
-    "typing_extensions>=4,<5",
-    "mypy>=1.19.1",
+    "numpy==2.2.6",
+    "scipy==1.15.3",
+    "cmake==3.31.10",
+    "ninja==1.13.0",
 ]
 
-[tool.setuptools.packages]
-find = {}
+[tool.setuptools.packages.find]
+include = ["pybind11_stubgen*"]
 
 [tool.setuptools.dynamic]
 readme = {file = ["README.md"], content-type = "text/markdown"}
@@ -47,7 +57,7 @@ pybind11-stubgen = "pybind11_stubgen.__init__:main"
 [tool.ruff]
 target-version = "py310"
 line-length = 88
-exclude = ["tests/stubs"]
+exclude = ["tests/expected", ".test-envs", "test-results"]
 
 [tool.ruff.lint]
 ignore = ["F403"]  # undefined names imported (triggered by native extensions)
@@ -58,3 +68,9 @@ indent-style = "space"
 
 [tool.ruff.lint.pycodestyle]
 max-line-length = 88
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: requires the compiled demo fixture (enable with --integration)",
+]
