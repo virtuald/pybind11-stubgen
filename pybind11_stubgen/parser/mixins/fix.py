@@ -5,8 +5,9 @@ import importlib
 import inspect
 import re
 import types
+from dataclasses import dataclass
 from logging import getLogger
-from typing import Any, Callable, Sequence, TypeVar
+from typing import Any, Callable, TypeVar
 
 from pybind11_stubgen.parser.errors import (
     InvalidExpressionError,
@@ -16,6 +17,7 @@ from pybind11_stubgen.parser.errors import (
 from pybind11_stubgen.parser.interface import IParser
 from pybind11_stubgen.structs import (
     Alias,
+    Annotation,
     Argument,
     Attribute,
     Class,
@@ -572,98 +574,157 @@ class FixValueReprRandomAddress(IParser):
         return result
 
 
+_NDARRAY = QualifiedName.from_str("numpy.ndarray")
+_ARRAY_LIKE = QualifiedName.from_str("numpy.typing.ArrayLike")
+_NDARRAY_ALIAS = QualifiedName.from_str("numpy.typing.NDArray")
+_ARRAY_FLAGS = {
+    QualifiedName.from_str(f"flags.{flag}"): QualifiedName.from_str(
+        f"numpy.ndarray.flags.{flag}"
+    )
+    for flag in ("writeable", "c_contiguous", "f_contiguous")
+}
+_QUOTED_ARRAY_FLAGS = {f'"{flag}"': name for flag, name in _ARRAY_FLAGS.items()}
+_NUMPY_SCALARS = {
+    QualifiedName.from_str("bool"),
+    *(
+        QualifiedName.from_str(f"numpy.{name}")
+        for name in (
+            "bool_",
+            "uint8",
+            "int8",
+            "uint16",
+            "int16",
+            "uint32",
+            "int32",
+            "uint64",
+            "int64",
+            "float16",
+            "float32",
+            "float64",
+            "complex32",
+            "complex64",
+            "longcomplex",
+        )
+    ),
+}
+
+
+@dataclass
+class _NumpyArray:
+    """Array semantics shared by the formatters, independent of docstring syntax."""
+
+    array_type: QualifiedName
+    dtype: QualifiedName
+    dimensions: list[int | str]
+    flags: list[QualifiedName]
+
+    @classmethod
+    def from_pybind11_3(
+        cls, base: Annotation, metadata: list[Annotation]
+    ) -> _NumpyArray | None:
+        # Annotated[ArrayLike, T, ...] or NDArray[T] with optional Annotated metadata.
+        if not isinstance(base, ResolvedType):
+            return None
+        if base.name == _ARRAY_LIKE and not base.parameters and metadata:
+            array_type = _ARRAY_LIKE
+            scalar, *metadata = metadata
+        elif (
+            base.name == _NDARRAY_ALIAS
+            and base.parameters
+            and len(base.parameters) == 1
+        ):
+            array_type = _NDARRAY
+            (scalar,) = base.parameters
+        else:
+            return None
+        if not isinstance(scalar, ResolvedType) or scalar.name not in _NUMPY_SCALARS:
+            return None
+        if not metadata:
+            return cls(array_type, scalar.name, [], [])
+
+        # Eigen adds a quoted shape such as "[m, 4]" followed by quoted flags.
+        shape, *items = metadata
+        if (
+            not isinstance(shape, Value)
+            or not shape.repr.startswith('"[')
+            or not shape.repr.endswith(']"')
+        ):
+            return None
+        dimensions: list[int | str] = []
+        for part in shape.repr[2:-2].split(","):
+            dim = part.strip()
+            if dim in ("m", "n"):
+                dimensions.append(dim)
+            elif dim.isdecimal():
+                dimensions.append(int(dim))
+            else:
+                return None
+        flags = []
+        for item in items:
+            if not isinstance(item, Value) or item.repr not in _QUOTED_ARRAY_FLAGS:
+                return None
+            flags.append(_QUOTED_ARRAY_FLAGS[item.repr])
+        return cls(array_type, scalar.name, dimensions, flags)
+
+    @classmethod
+    def from_pybind11_2(cls, array: ResolvedType) -> _NumpyArray | None:
+        # ARRAY_T[SCALAR[m, 4], *flags]
+        if not array.parameters:
+            return None
+        scalar, *items = array.parameters
+        if not isinstance(scalar, ResolvedType) or scalar.name not in _NUMPY_SCALARS:
+            return None
+        dimensions: list[int | str] = []
+        for dim in scalar.parameters or []:
+            if isinstance(dim, Value) and dim.repr.isdecimal():
+                dimensions.append(int(dim.repr))
+            elif isinstance(dim, ResolvedType):
+                dimensions.append(str(dim.name))
+            else:
+                return None
+        flags = []
+        for item in items:
+            if not isinstance(item, ResolvedType):
+                return None
+            flags.append(item.name)
+        return cls(array.name, scalar.name, dimensions, flags)
+
+
 class FixNumpyArrayDimAnnotation(IParser):
-    __array_names: set[QualifiedName] = {
-        QualifiedName.from_str("numpy.ndarray"),
+    __array_names = {
+        _NDARRAY,
         *(
             QualifiedName.from_str(f"scipy.sparse.{storage}_{arr}")
             for storage in ["bsr", "coo", "csr", "csc", "dia", "dok", "lil"]
             for arr in ["array", "matrix"]
         ),
     }
-    # NB: Not using full name due to ambiguity `typing.Annotated` vs
-    #     `typing_extension.Annotated` in different python versions
-    #     Rely on later fix by `FixTypingTypeNames`
-    __annotated_name = QualifiedName.from_str("Annotated")
-    numpy_primitive_types: set[QualifiedName] = set(
-        map(
-            QualifiedName.from_str,
-            (
-                "bool",
-                *map(
-                    lambda name: f"numpy.{name}",
-                    (
-                        "bool_",
-                        "uint8",
-                        "int8",
-                        "uint16",
-                        "int16",
-                        "uint32",
-                        "int32",
-                        "uint64",
-                        "int64",
-                        "float16",
-                        "float32",
-                        "float64",
-                        "complex32",
-                        "complex64",
-                        "longcomplex",
-                    ),
-                ),
-            ),
-        )
-    )
-
     __DIM_VARS = ["n", "m"]
 
     def parse_annotation_str(
         self, annotation_str: str
     ) -> ResolvedType | InvalidExpression | Value:
-        # Affects types of the following pattern:
-        #       ARRAY_T[PRIMITIVE_TYPE[*DIMS], *FLAGS]
-        # Replace with:
-        #       Annotated[ARRAY_T, PRIMITIVE_TYPE, FixedSize/DynamicSize[*DIMS], *FLAGS]
-
+        # pybind11 3 already emits valid NumPy annotations.
         result = super().parse_annotation_str(annotation_str)
         if (
             not isinstance(result, ResolvedType)
             or result.name not in self.__array_names
-            or result.parameters is None
-            or len(result.parameters) == 0
         ):
             return result
-
-        scalar_with_dims = result.parameters[0]  # e.g. numpy.float64[32, 32]
-        flags = result.parameters[1:]
-
-        if (
-            not isinstance(scalar_with_dims, ResolvedType)
-            or scalar_with_dims.name not in self.numpy_primitive_types
-        ):
+        array = _NumpyArray.from_pybind11_2(result)
+        if array is None:
             return result
 
-        result = ResolvedType(
-            name=self.__annotated_name,
-            parameters=[
-                self.parse_annotation_str(str(result.name)),
-                ResolvedType(scalar_with_dims.name),
-            ],
-        )
-
-        assert result.parameters is not None
-        if (
-            scalar_with_dims.parameters is not None
-            and len(scalar_with_dims.parameters) >= 0
-        ):
-            dims = self.__to_dims(scalar_with_dims.parameters)
-            if dims is not None and len(dims) > 0:
-                result.parameters += [
-                    self.handle_value(self.__wrap_with_size_helper(dims))
-                ]
-
-        result.parameters += flags
-
-        return result
+        params = [
+            self.parse_annotation_str(str(array.array_type)),
+            ResolvedType(array.dtype),
+        ]
+        if array.dimensions:
+            params.append(
+                self.handle_value(self.__wrap_with_size_helper(array.dimensions))
+            )
+        params.extend(ResolvedType(flag) for flag in array.flags)
+        return ResolvedType(QualifiedName.from_str("typing.Annotated"), params)
 
     def __wrap_with_size_helper(self, dims: list[int | str]) -> FixedSize | DynamicSize:
         if all(isinstance(d, int) for d in dims):
@@ -675,25 +736,6 @@ class FixNumpyArrayDimAnnotation(IParser):
         #        properly added to the list of imports
         self.handle_type(return_t)
         return return_t(*dims)  # type: ignore[arg-type]
-
-    def __to_dims(
-        self, dimensions: Sequence[ResolvedType | Value | InvalidExpression]
-    ) -> list[int | str] | None:
-        result = []
-        for dim_param in dimensions:
-            if isinstance(dim_param, Value):
-                try:
-                    dim = int(dim_param.repr)
-                except ValueError:
-                    return None
-            elif isinstance(dim_param, ResolvedType):
-                dim = str(dim_param)
-                if dim not in self.__DIM_VARS:
-                    return None
-            else:
-                return None
-            result.append(dim)
-        return result
 
     def report_error(self, error: ParserError) -> None:
         if (
@@ -707,10 +749,44 @@ class FixNumpyArrayDimAnnotation(IParser):
         super().report_error(error)
 
 
-class FixNumpyArrayDimTypeVar(IParser):
-    __array_names: set[QualifiedName] = {QualifiedName.from_str("numpy.ndarray")}
-    numpy_primitive_types = FixNumpyArrayDimAnnotation.numpy_primitive_types
+class _FixNumpyArray(IParser):
+    """Read the array before applying the selected output format."""
 
+    def parse_generic_type(
+        self, name: QualifiedName, parameters: list[str]
+    ) -> ResolvedType:
+        # Read NDArray[T] together with its metadata, before the inner type
+        # is formatted on its own or adds an unused numpy.typing import.
+        if (
+            name == ("typing", "Annotated")
+            and len(parameters) >= 2
+            and parameters[0].lstrip().startswith("numpy.typing.")
+        ):
+            array = _NumpyArray.from_pybind11_3(
+                self.parse_type_str(parameters[0]),
+                [self.parse_annotation_str(p) for p in parameters[1:]],
+            )
+            if array is not None:
+                return self._format_array(array)
+        return super().parse_generic_type(name, parameters)
+
+    def parse_annotation_str(self, annotation_str: str) -> Annotation:
+        result = super().parse_annotation_str(annotation_str)
+        if not isinstance(result, ResolvedType):
+            return result
+        if result.name == _NDARRAY_ALIAS:
+            array = _NumpyArray.from_pybind11_3(result, [])
+        elif result.name == _NDARRAY:
+            array = _NumpyArray.from_pybind11_2(result)
+        else:
+            return result
+        return self._format_array(array) if array is not None else result
+
+    def _format_array(self, array: _NumpyArray) -> ResolvedType:
+        raise NotImplementedError
+
+
+class FixNumpyArrayDimTypeVar(_FixNumpyArray):
     __DIM_VARS: set[str] = set()
     __local_types: set[str] = set()
 
@@ -749,11 +825,6 @@ class FixNumpyArrayDimTypeVar(IParser):
     def parse_annotation_str(
         self, annotation_str: str
     ) -> ResolvedType | InvalidExpression | Value:
-        # Affects types of the following pattern:
-        #       numpy.ndarray[PRIMITIVE_TYPE[*DIMS], *FLAGS]
-        # Replace with:
-        #       numpy.ndarray[tuple[M, Literal[1]], numpy.dtype[numpy.float32]]
-
         result = super().parse_annotation_str(annotation_str)
 
         if not isinstance(result, ResolvedType):
@@ -767,81 +838,36 @@ class FixNumpyArrayDimTypeVar(IParser):
             result.name = QualifiedName.from_str(result.name[0].upper())
             self.__DIM_VARS.add(result.name[0])
 
-        if result.name not in self.__array_names:
-            return result
-
-        # ndarray is generic and should have 2 type arguments
-        if result.parameters is None or len(result.parameters) == 0:
+        if result.name == _NDARRAY and not result.parameters:
             result.parameters = [
                 self.parse_annotation_str("Any"),
-                ResolvedType(
-                    name=QualifiedName.from_str("numpy.dtype"),
-                    parameters=[self.parse_annotation_str("Any")],
-                ),
+                self.parse_annotation_str("numpy.dtype"),
             ]
-            return result
+        return result
 
-        scalar_with_dims = result.parameters[0]  # e.g. numpy.float64[32, 32]
-
-        if (
-            not isinstance(scalar_with_dims, ResolvedType)
-            or scalar_with_dims.name not in self.numpy_primitive_types
-        ):
-            return result
-
-        name = scalar_with_dims.name
-        # Pybind annotates a bool Python type, which cannot be used with
-        # numpy.dtype because it does not inherit from numpy.generic.
-        # Only numpy.bool_ works reliably with both NumPy 1.x and 2.x.
-        if str(name) == "bool":
-            name = QualifiedName.from_str("numpy.bool_")
-        dtype = ResolvedType(
-            name=QualifiedName.from_str("numpy.dtype"),
-            parameters=[ResolvedType(name=name)],
+    def _format_array(self, array: _NumpyArray) -> ResolvedType:
+        # numpy.dtype needs a NumPy scalar, not the builtin bool.
+        scalar = (
+            QualifiedName.from_str("numpy.bool_")
+            if array.dtype == ("bool",)
+            else array.dtype
         )
-
-        shape = self.parse_annotation_str("Any")
-        if (
-            scalar_with_dims.parameters is not None
-            and len(scalar_with_dims.parameters) > 0
-        ):
-            dims = self.__to_dims(scalar_with_dims.parameters)
-            if dims is not None:
-                shape = self.parse_annotation_str("Tuple")
-                assert isinstance(shape, ResolvedType)
-                shape.parameters = []
-                for dim in dims:
-                    if isinstance(dim, int):
-                        # self.parse_annotation_str will qualify Literal with either
-                        # typing or typing_extensions and add the import to the module
-                        literal_dim = self.parse_annotation_str("Literal")
-                        assert isinstance(literal_dim, ResolvedType)
-                        literal_dim.parameters = [Value(repr=str(dim))]
-                        shape.parameters.append(literal_dim)
-                    else:
-                        shape.parameters.append(
-                            ResolvedType(name=QualifiedName.from_str(dim))
-                        )
-
-        result.parameters = [shape, dtype]
-        return result
-
-    def __to_dims(
-        self, dimensions: Sequence[ResolvedType | Value | InvalidExpression]
-    ) -> list[int | str] | None:
-        result: list[int | str] = []
-        for dim_param in dimensions:
-            if isinstance(dim_param, Value):
-                try:
-                    dim = int(dim_param.repr)
-                except ValueError:
-                    return None
-            elif isinstance(dim_param, ResolvedType):
-                dim = str(dim_param)
-            else:
-                return None
-            result.append(dim)
-        return result
+        dtype = ResolvedType(
+            QualifiedName.from_str("numpy.dtype"), [ResolvedType(scalar)]
+        )
+        if array.dimensions:
+            shape = ResolvedType(
+                QualifiedName.from_str("tuple"),
+                [
+                    self.parse_annotation_str(
+                        f"Literal[{dim}]" if isinstance(dim, int) else dim
+                    )
+                    for dim in array.dimensions
+                ],
+            )
+        else:
+            shape = self.parse_annotation_str("Any")
+        return ResolvedType(_NDARRAY, [shape, dtype])
 
     def report_error(self, error: ParserError) -> None:
         if (
@@ -854,15 +880,18 @@ class FixNumpyArrayDimTypeVar(IParser):
         super().report_error(error)
 
 
-class FixNumpyArrayRemoveParameters(IParser):
-    __ndarray_name = QualifiedName.from_str("numpy.ndarray")
+class FixNumpyArrayRemoveParameters(_FixNumpyArray):
+    def _format_array(self, array: _NumpyArray) -> ResolvedType:
+        return ResolvedType(array.array_type)
 
-    def parse_annotation_str(
-        self, annotation_str: str
-    ) -> ResolvedType | InvalidExpression | Value:
+    def parse_annotation_str(self, annotation_str: str) -> Annotation:
         result = super().parse_annotation_str(annotation_str)
-        if isinstance(result, ResolvedType) and result.name == self.__ndarray_name:
-            result.parameters = None
+        # Strip even non-pybind11 generic arrays, e.g. ndarray[Any, dtype[T]].
+        if isinstance(result, ResolvedType) and result.name in (
+            _NDARRAY,
+            _NDARRAY_ALIAS,
+        ):
+            return ResolvedType(_NDARRAY)
         return result
 
 
@@ -911,29 +940,19 @@ class FixNumpyDtype(IParser):
 
 
 class FixNumpyArrayFlags(IParser):
-    __ndarray_name = QualifiedName.from_str("numpy.ndarray")
-    __flags: set[QualifiedName] = {
-        QualifiedName.from_str("flags.writeable"),
-        QualifiedName.from_str("flags.c_contiguous"),
-        QualifiedName.from_str("flags.f_contiguous"),
-    }
-
     def parse_annotation_str(
         self, annotation_str: str
     ) -> ResolvedType | InvalidExpression | Value:
         result = super().parse_annotation_str(annotation_str)
-        if isinstance(result, ResolvedType) and result.name == self.__ndarray_name:
-            if result.parameters is not None:
-                for param in result.parameters:
-                    if isinstance(param, ResolvedType) and param.name in self.__flags:
-                        param.name = QualifiedName.from_str(
-                            f"numpy.ndarray.{param.name}"
-                        )
+        if isinstance(result, ResolvedType) and result.name == _NDARRAY:
+            for param in result.parameters or []:
+                if isinstance(param, ResolvedType) and param.name in _ARRAY_FLAGS:
+                    param.name = _ARRAY_FLAGS[param.name]
 
         return result
 
     def report_error(self, error: ParserError) -> None:
-        if isinstance(error, NameResolutionError) and error.name in self.__flags:
+        if isinstance(error, NameResolutionError) and error.name in _ARRAY_FLAGS:
             return
         super().report_error(error)
 
